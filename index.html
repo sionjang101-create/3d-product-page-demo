@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MERIDIAN 핸드 그라인더 — 3D로 보는 구조 (가상 제품 견본)</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header class="nav">
+  <span class="brand">MERIDIAN</span>
+  <nav><a href="#stage">구조 보기</a><a href="#parts">부품</a><a href="#spec">사양</a><a href="#simple">다른 제품</a></nav>
+  <span class="tag">가상 제품 · 3D 웹 견본</span>
+</header>
+
+<section class="hero" id="hero">
+  <img class="hero-img" src="media/1_grinder_full.jpg" alt="탁자 위의 황동·스틸 핸드 커피 그라인더" fetchpriority="high">
+  <div class="hero-copy">
+    <p class="eyebrow">손으로 돌리는 커피 그라인더</p>
+    <h1>안이 보이는 그라인더.<br>돌리면 무엇이 도는지 직접 보세요.</h1>
+    <a class="btn" href="#stage">3D로 열어 보기</a>
+  </div>
+</section>
+
+<section class="stage" id="stage">
+  <div class="stage-copy">
+    <p class="eyebrow">01 · 구조</p>
+    <h2>다섯 덩어리로 나뉩니다</h2>
+    <p>끌어서 돌려 보고, 분해 버튼으로 층층이 펼쳐 보세요. 부위를 누르면 무엇을 하는 부품인지 나옵니다.</p>
+    <div class="controls" role="group" aria-label="보기 조작">
+      <button id="btnExplode" class="btn" aria-pressed="false">분해하기</button>
+      <div class="seg" role="radiogroup" aria-label="보기 방식">
+        <button data-view="metal" class="on" role="radio" aria-checked="true">실물</button>
+        <button data-view="section" role="radio" aria-checked="false">부위별 색</button>
+        <button data-view="blueprint" role="radio" aria-checked="false">설계도</button>
+      </div>
+      <label class="slider">펼친 정도<input id="spread" type="range" min="0" max="100" value="0"></label>
+    </div>
+    <ul id="legend" class="legend" hidden>
+      <li><i style="background:#7b5a43"></i>손잡이</li><li><i style="background:#c4793d"></i>기어 구동부</li><li><i style="background:#b7bdc4"></i>프레임</li><li><i style="background:#c9a25a"></i>분쇄부</li><li><i style="background:#6d8596"></i>받는 컵</li>
+    </ul>
+    <article id="card" class="card" hidden>
+      <button id="cardClose" class="card-x" aria-label="설명 닫기">×</button>
+      <p class="card-k" id="cardK"></p>
+      <h3 id="cardT"></h3>
+      <p id="cardD"></p>
+      <p class="card-b" id="cardB"></p>
+      <p class="card-m" id="cardM"></p>
+    </article>
+  </div>
+  <div class="canvas-wrap" id="wrap">
+    <canvas id="c" aria-label="그라인더 3D 모델. 끌어서 돌리고 부위를 눌러 설명을 볼 수 있습니다."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="loading" class="loading"><span id="bar"></span><em id="loadTxt">3D 모델 불러오는 중</em></div>
+    <img id="fallback" class="fallback" src="media/grinder_exploded_labeled.jpg" alt="그라인더 분해도: 손잡이, 기어 구동부, 프레임, 분쇄부, 받는 컵" hidden>
+  </div>
+</section>
+
+<section class="parts" id="parts">
+  <p class="eyebrow">02 · 부품</p>
+  <h2>위에서 아래로</h2>
+  <ol id="partList" class="part-list"></ol>
+</section>
+
+<section class="gears">
+  <img src="media/2_grinder_gears.jpg" alt="프레임 안의 황동 기어 근접 사진" loading="lazy">
+  <div>
+    <p class="eyebrow">03 · 기어</p>
+    <h2>손잡이 한 바퀴, 날도 한 바퀴</h2>
+    <p>손잡이 축의 힘은 보조축 두 개의 기어 쌍을 거쳐 날 축으로 갑니다. 전체 비율은 1:1이라, 돌리는 손의 감각 그대로 날이 돕니다.</p>
+  </div>
+</section>
+
+<section class="spec" id="spec">
+  <p class="eyebrow">04 · 사양</p>
+  <h2>숫자로 보기</h2>
+  <dl id="specList" class="spec-list"></dl>
+  <p class="note">MERIDIAN은 이 견본을 위해 만든 가상 제품입니다.</p>
+</section>
+
+<section class="simple" id="simple">
+  <p class="eyebrow">05 · 단순한 제품도</p>
+  <h2>도면 한 장이 이렇게 됩니다</h2>
+  <p class="lead">속이 단순한 화장품 병도 분해하면 손님에게 보여 줄 것이 생깁니다. 도면에 적힌 숫자만으로 3D를 만들었습니다.</p>
+  <div class="ba">
+    <figure class="ba-in">
+      <img src="media/oda_drawing.svg" alt="가상 제품 ODA 세럼 30ml 정면도. 전체 높이 114mm, 몸통 지름 32mm, 뚜껑 지름 28mm, 칼라 지름 22mm" loading="lazy">
+      <figcaption><b>받은 자료</b> 정면도 한 장 (가상 도면)</figcaption>
+    </figure>
+    <div class="ba-arrow" aria-hidden="true">→</div>
+    <figure class="ba-out">
+      <div class="oda-stage" id="odaWrap">
+        <canvas id="odaC" aria-label="ODA 세럼 병 3D. 끌어서 돌리고 부위를 눌러 설명을 볼 수 있습니다."></canvas>
+        <div id="odaLabels" aria-hidden="true"></div>
+        <div class="oda-ui"><button id="odaBtn" class="btn">분해하기</button></div>
+      </div>
+      <figcaption><b>만든 결과</b> 돌려 보기 · 분해 · 부품 설명</figcaption>
+      <article id="odaCard" class="card" hidden>
+        <button id="odaClose" class="card-x" aria-label="설명 닫기">×</button>
+        <p class="card-k" id="odaK"></p><h3 id="odaT"></h3><p id="odaD"></p><p class="card-b" id="odaB"></p>
+      </article>
+    </figure>
+  </div>
+</section>
+
+<section class="make" id="make">
+  <p class="eyebrow">이 페이지를 내 제품으로</p>
+  <h2>제품 사진이나 도면만 있으면 됩니다</h2>
+  <ol class="steps">
+    <li><b>보내 주실 것</b><span>제품 사진 여러 각도, 또는 도면과 주요 치수</span></li>
+    <li><b>3D 모델</b><span>부품 단위로 나눠 만들고, 화면으로 먼저 확인받습니다</span></li>
+    <li><b>웹 페이지</b><span>돌려 보기 · 분해 · 부품 설명을 제품에 맞게 구성합니다</span></li>
+    <li><b>전달</b><span>내 쇼핑몰·홈페이지에 넣을 수 있는 파일로 드립니다</span></li>
+  </ol>
+</section>
+
+<footer class="foot">
+  <p>이 페이지는 블렌더로 만든 3D 모델을 웹으로 옮긴 견본입니다. 브랜드와 제품은 가상입니다.</p>
+</footer>
+<script type="module" src="app.js"></script>
+<script type="module" src="simple.js"></script>
+</body>
+</html>

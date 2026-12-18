@@ -1,0 +1,863 @@
+{
+ "what": "Web GLBs cut from a Blender model by build_web_glb.py and finish.py.",
+ "compression": {
+  "method": "meshopt (EXT_meshopt_compression with KHR_mesh_quantization)",
+  "three": "import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; gltfLoader.setMeshoptDecoder(MeshoptDecoder)",
+  "textures": "WebP inside the GLB (EXT_texture_webp). Base colour is sRGB. The second texture is roughness in green and metallic in blue."
+ },
+ "space": "glTF, Y up, metres. Blender (x, y, z) becomes glTF (x, z, -y).",
+ "vertex_colours": "COLOR_0 is baked ambient occlusion only (grey, lifted so nothing is black). three's GLTFLoader multiplies it into the base colour; apply it once, not twice.",
+ "partcolor": "Custom attribute _PARTCOLOR (vec3, linear RGB): one colour per part of the source model. In three it is geometry.attributes._partcolor.",
+ "order": "sections_in_order (and each section node's extras.order) is the page order. The exporter writes the root's children alphabetically: never rely on child order.",
+ "nodes": "Move, hide and recolour the SECTION nodes by name. The mesh under each one may carry a small transform of its own after compression: leave it alone.",
+ "root": "GRINDER_WEB",
+ "sections_in_order": [
+  "cup",
+  "base",
+  "frame",
+  "drive",
+  "crank"
+ ],
+ "files": {
+  "heavy.glb": {
+   "bytes": 8650156,
+   "triangles": 232209,
+   "draw_calls": 7,
+   "materials": [
+    {
+     "name": "base",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "crank",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "cup",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "cup_glass",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "drive",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "frame",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "frame_glass",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    }
+   ],
+   "textures": [
+    {
+     "name": "base_basecolor",
+     "mime": "image/webp",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 467628
+    },
+    {
+     "name": "base_orm",
+     "mime": "image/webp",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 329298
+    },
+    {
+     "name": "crank_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 135400
+    },
+    {
+     "name": "crank_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 77230
+    },
+    {
+     "name": "cup_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 151528
+    },
+    {
+     "name": "cup_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 92264
+    },
+    {
+     "name": "cup_glass_basecolor",
+     "mime": "image/webp",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 802
+    },
+    {
+     "name": "cup_glass_orm",
+     "mime": "image/webp",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 994
+    },
+    {
+     "name": "drive_basecolor",
+     "mime": "image/webp",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 938298
+    },
+    {
+     "name": "drive_orm",
+     "mime": "image/webp",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 593950
+    },
+    {
+     "name": "frame_basecolor",
+     "mime": "image/webp",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 156928
+    },
+    {
+     "name": "frame_orm",
+     "mime": "image/webp",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 194500
+    },
+    {
+     "name": "frame_glass_basecolor",
+     "mime": "image/webp",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 10610
+    },
+    {
+     "name": "frame_glass_orm",
+     "mime": "image/webp",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 11782
+    }
+   ],
+   "texture_bytes": 3161212,
+   "attributes": [
+    "_PARTCOLOR",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "COLOR_0"
+   ],
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_mesh_quantization"
+   ],
+   "animations": [],
+   "skins": 0,
+   "bbox_min": [
+    -0.0365,
+    0,
+    -0.0365
+   ],
+   "bbox_max": [
+    0.0925,
+    0.209,
+    0.0365
+   ],
+   "root_children": [
+    "base",
+    "crank",
+    "cup",
+    "drive",
+    "frame"
+   ],
+   "sections": {
+    "cup": {
+     "triangles": 29997,
+     "draw_calls": 2,
+     "materials": [
+      "cup",
+      "cup_glass"
+     ],
+     "extras": {
+      "order": 0,
+      "parts": 4
+     },
+     "partcolor_primitives": 2,
+     "partcolor_distinct": 4,
+     "bbox_min": [
+      -0.028,
+      0,
+      -0.028
+     ],
+     "bbox_max": [
+      0.028,
+      0.06,
+      0.028
+     ],
+     "centre": [
+      0,
+      0.03,
+      0
+     ],
+     "source_triangles": 115104,
+     "source_objects": 4,
+     "hidden_faces_culled": 7695,
+     "decimated": true
+    },
+    "base": {
+     "triangles": 59995,
+     "draw_calls": 1,
+     "materials": [
+      "base"
+     ],
+     "extras": {
+      "order": 1,
+      "parts": 8
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 8,
+     "bbox_min": [
+      -0.0285,
+      0.053,
+      -0.0285
+     ],
+     "bbox_max": [
+      0.0285,
+      0.101,
+      0.0285
+     ],
+     "centre": [
+      0,
+      0.077,
+      0
+     ],
+     "source_triangles": 153200,
+     "source_objects": 8,
+     "hidden_faces_culled": 38813,
+     "decimated": true
+    },
+    "frame": {
+     "triangles": 50188,
+     "draw_calls": 2,
+     "materials": [
+      "frame",
+      "frame_glass"
+     ],
+     "extras": {
+      "order": 2,
+      "parts": 10
+     },
+     "partcolor_primitives": 2,
+     "partcolor_distinct": 9,
+     "bbox_min": [
+      -0.0365,
+      0.057,
+      -0.0365
+     ],
+     "bbox_max": [
+      0.0365,
+      0.186,
+      0.0365
+     ],
+     "centre": [
+      0,
+      0.1215,
+      0
+     ],
+     "source_triangles": 83570,
+     "source_objects": 10,
+     "hidden_faces_culled": 6845,
+     "decimated": true
+    },
+    "drive": {
+     "triangles": 79995,
+     "draw_calls": 1,
+     "materials": [
+      "drive"
+     ],
+     "extras": {
+      "order": 3,
+      "parts": 23
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 23,
+     "bbox_min": [
+      -0.0198,
+      0.0695,
+      -0.0198
+     ],
+     "bbox_max": [
+      0.0344,
+      0.196,
+      0.0344
+     ],
+     "centre": [
+      0.0073,
+      0.1327,
+      0.0073
+     ],
+     "source_triangles": 120416,
+     "source_objects": 23,
+     "hidden_faces_culled": 24725,
+     "decimated": true
+    },
+    "crank": {
+     "triangles": 12034,
+     "draw_calls": 1,
+     "materials": [
+      "crank"
+     ],
+     "extras": {
+      "order": 4,
+      "parts": 5
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 5,
+     "bbox_min": [
+      -0.007,
+      0.1769,
+      -0.0105
+     ],
+     "bbox_max": [
+      0.0925,
+      0.209,
+      0.0105
+     ],
+     "centre": [
+      0.0428,
+      0.193,
+      0
+     ],
+     "source_triangles": 21250,
+     "source_objects": 5,
+     "hidden_faces_culled": 1416,
+     "decimated": false
+    }
+   },
+   "warnings": [
+    "material '10_glass' uses transmission: not carried over (list it under 'emissive' if the page should light it)",
+    "material '30_frame_glass' uses transmission: not carried over (list it under 'emissive' if the page should light it)"
+   ],
+   "bytes_uncompressed": 31969716,
+   "source_triangles": 493540,
+   "fresh_import": {
+    "triangles": 232209,
+    "draw_calls": 7,
+    "hierarchy": {
+     "GRINDER_WEB": [
+      "base",
+      "crank",
+      "cup",
+      "drive",
+      "frame"
+     ]
+    }
+   }
+  },
+  "light.glb": {
+   "bytes": 3748620,
+   "triangles": 70480,
+   "draw_calls": 7,
+   "materials": [
+    {
+     "name": "base",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "crank",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "cup",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "cup_glass",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "drive",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "frame",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    },
+    {
+     "name": "frame_glass",
+     "emissive": [
+      0,
+      0,
+      0
+     ],
+     "metallic": 1,
+     "roughness": 1
+    }
+   ],
+   "textures": [
+    {
+     "name": "base_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 232756
+    },
+    {
+     "name": "base_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 195654
+    },
+    {
+     "name": "crank_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 140650
+    },
+    {
+     "name": "crank_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 81746
+    },
+    {
+     "name": "cup_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 162274
+    },
+    {
+     "name": "cup_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 80142
+    },
+    {
+     "name": "cup_glass_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 3042
+    },
+    {
+     "name": "cup_glass_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 3502
+    },
+    {
+     "name": "drive_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 351608
+    },
+    {
+     "name": "drive_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 280050
+    },
+    {
+     "name": "frame_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 61442
+    },
+    {
+     "name": "frame_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 82100
+    },
+    {
+     "name": "frame_glass_basecolor",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 39306
+    },
+    {
+     "name": "frame_glass_orm",
+     "mime": "image/webp",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 45110
+    }
+   ],
+   "texture_bytes": 1759382,
+   "attributes": [
+    "_PARTCOLOR",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "COLOR_0"
+   ],
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_mesh_quantization"
+   ],
+   "animations": [],
+   "skins": 0,
+   "bbox_min": [
+    -0.0365,
+    0,
+    -0.0365
+   ],
+   "bbox_max": [
+    0.0925,
+    0.209,
+    0.0365
+   ],
+   "root_children": [
+    "base",
+    "crank",
+    "cup",
+    "drive",
+    "frame"
+   ],
+   "sections": {
+    "cup": {
+     "triangles": 8997,
+     "draw_calls": 2,
+     "materials": [
+      "cup",
+      "cup_glass"
+     ],
+     "extras": {
+      "order": 0,
+      "parts": 4
+     },
+     "partcolor_primitives": 2,
+     "partcolor_distinct": 4,
+     "bbox_min": [
+      -0.028,
+      0,
+      -0.028
+     ],
+     "bbox_max": [
+      0.028,
+      0.06,
+      0.028
+     ],
+     "centre": [
+      0,
+      0.03,
+      0
+     ],
+     "source_triangles": 115104,
+     "source_objects": 4,
+     "hidden_faces_culled": 3840,
+     "decimated": true
+    },
+    "base": {
+     "triangles": 17995,
+     "draw_calls": 1,
+     "materials": [
+      "base"
+     ],
+     "extras": {
+      "order": 1,
+      "parts": 8
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 8,
+     "bbox_min": [
+      -0.0285,
+      0.053,
+      -0.0285
+     ],
+     "bbox_max": [
+      0.0285,
+      0.101,
+      0.0285
+     ],
+     "centre": [
+      0,
+      0.077,
+      0
+     ],
+     "source_triangles": 153200,
+     "source_objects": 8,
+     "hidden_faces_culled": 16383,
+     "decimated": true
+    },
+    "frame": {
+     "triangles": 14989,
+     "draw_calls": 2,
+     "materials": [
+      "frame",
+      "frame_glass"
+     ],
+     "extras": {
+      "order": 2,
+      "parts": 10
+     },
+     "partcolor_primitives": 2,
+     "partcolor_distinct": 9,
+     "bbox_min": [
+      -0.0365,
+      0.057,
+      -0.0365
+     ],
+     "bbox_max": [
+      0.0365,
+      0.1859,
+      0.0365
+     ],
+     "centre": [
+      0,
+      0.1215,
+      0
+     ],
+     "source_triangles": 83570,
+     "source_objects": 10,
+     "hidden_faces_culled": 3391,
+     "decimated": true
+    },
+    "drive": {
+     "triangles": 23978,
+     "draw_calls": 1,
+     "materials": [
+      "drive"
+     ],
+     "extras": {
+      "order": 3,
+      "parts": 23
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 23,
+     "bbox_min": [
+      -0.0198,
+      0.0695,
+      -0.0198
+     ],
+     "bbox_max": [
+      0.0344,
+      0.196,
+      0.0344
+     ],
+     "centre": [
+      0.0073,
+      0.1327,
+      0.0073
+     ],
+     "source_triangles": 120416,
+     "source_objects": 23,
+     "hidden_faces_culled": 10748,
+     "decimated": true
+    },
+    "crank": {
+     "triangles": 4521,
+     "draw_calls": 1,
+     "materials": [
+      "crank"
+     ],
+     "extras": {
+      "order": 4,
+      "parts": 5
+     },
+     "partcolor_primitives": 1,
+     "partcolor_distinct": 5,
+     "bbox_min": [
+      -0.007,
+      0.1769,
+      -0.0105
+     ],
+     "bbox_max": [
+      0.0925,
+      0.209,
+      0.0105
+     ],
+     "centre": [
+      0.0427,
+      0.193,
+      0
+     ],
+     "source_triangles": 21250,
+     "source_objects": 5,
+     "hidden_faces_culled": 1263,
+     "decimated": true
+    }
+   },
+   "warnings": [
+    "material '10_glass' uses transmission: not carried over (list it under 'emissive' if the page should light it)",
+    "material '30_frame_glass' uses transmission: not carried over (list it under 'emissive' if the page should light it)"
+   ],
+   "bytes_uncompressed": 11181832,
+   "source_triangles": 493540,
+   "fresh_import": {
+    "triangles": 70480,
+    "draw_calls": 7,
+    "hierarchy": {
+     "GRINDER_WEB": [
+      "base",
+      "crank",
+      "cup",
+      "drive",
+      "frame"
+     ]
+    }
+   }
+  }
+ }
+}
