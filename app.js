@@ -6,8 +6,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // Copy for each section (facts from parts.json, written in Korean for the page)
 const INFO = {
-  crank: { k: '손잡이', t: '크랭크', d: '날 축에 끼우는 손잡이입니다. 팔이 두 번 꺾여 있어 컵을 쥔 손과 부딪히지 않습니다.', b: '긴 팔 덕분에 적은 힘으로 돌아갑니다. 빼서 따로 닦을 수 있습니다.', m: '헤어라인 스틸 · 오일 마감 호두나무 · 황동' },
-  drive: { k: '기어 구동부', t: '보이는 기어', d: '손잡이의 회전을 기어 두 쌍이 날 축까지 전합니다. 옆 다이얼이 몇 바퀴 돌렸는지 셉니다.', b: '돌리는 동안 기어가 맞물려 도는 모습이 그대로 보입니다. 다이얼로 매번 같은 양을 갈 수 있습니다.', m: '황동 기어(모듈 1mm) · 스틸 축' },
+  crank: { k: '손잡이', t: '크랭크', d: '날 축에 끼우는 손잡이입니다. 팔이 두 번 꺾여 있어 컵을 쥔 손과 부딪히지 않습니다.', b: '긴 팔 덕분에 적은 힘으로 돌아갑니다. 손잡이를 잡고 옆으로 끌면 실제로 돌아갑니다.', m: '헤어라인 스틸 · 오일 마감 호두나무 · 황동' },
+  drive: { k: '기어 구동부', t: '보이는 기어', d: '손잡이의 회전을 기어 두 쌍이 날 축까지 전합니다. 옆 다이얼은 손잡이가 돈 각도를 보여 줍니다.', b: '돌리는 동안 기어가 맞물려 도는 모습이 그대로 보입니다. 다이얼 눈금 한 칸은 10분의 1바퀴입니다.', m: '황동 기어(모듈 1mm) · 스틸 축' },
   frame: { k: '프레임', t: '열린 프레임', d: '판 세 장과 기둥 네 개로 된 뼈대입니다. 위아래에서 축을 받칩니다.', b: '축이 흔들리지 않아 갈린 가루 굵기가 고르게 나옵니다. 막힌 곳이 없어 청소가 쉽습니다.', m: '헤어라인 스틸 · 황동 보스' },
   base: { k: '분쇄부', t: '날과 굵기 조절', d: '바깥 날과 원뿔 날 사이에서 원두가 갈립니다. 아래 링을 돌려 굵기를 바꿉니다.', b: '에스프레소용 고운 가루부터 핸드드립용 굵은 가루까지 링 하나로 맞춥니다.', m: '황동 링 · 스틸 하우징 · 다크 스틸 날' },
   cup: { k: '받는 컵', t: '유리 컵', d: '간 커피가 떨어지는 컵입니다. 분쇄부 아래에 돌려 끼웁니다.', b: '유리라 얼마나 갈렸는지 바로 보입니다. 돌려 빼면 그대로 드리퍼에 붓습니다.', m: '스모크 유리 · 황동 띠' },
@@ -49,6 +49,7 @@ controls.enableDamping = true; controls.enablePan = false;
 controls.minDistance = 0.2; controls.maxDistance = 2.0;
 controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
 controls.addEventListener('start', () => { controls.autoRotate = false; });
+canvas.style.touchAction = 'pan-y';          // on phones a vertical swipe still scrolls the page
 
 const weak = (navigator.hardwareConcurrency || 8) < 8 || (navigator.deviceMemory || 8) < 8;
 const fileName = (phone || weak) ? 'light.glb' : 'heavy.glb';   // phones and small GPUs get the 70k-triangle file
@@ -80,6 +81,56 @@ boxes.forEach((b, i) => {
   top = b.max.y + acc;
 });
 const explodedH = top - whole.min.y;
+
+// the drive train really turns: every part of the model carries its own colour id (_partcolor), so the merged
+// meshes can be split here by part and hung on the shaft they belong to.
+// Teeth: A 24 -> B 12, C 12 -> D 24, so the countershafts turn at -2x and the burr at 1x the crank. Dial 1:1 (mitre gears).
+const UP = new THREE.Vector3(0, 1, 0), DIAL = new THREE.Vector3(Math.SQRT1_2, 0, Math.SQRT1_2);
+const spinners = [];
+function splitBy(sectionName, rule) {
+  const sec = sections[ORDER.indexOf(sectionName)];
+  const meshes = []; sec.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const mesh of meshes) {
+    const geo = mesh.geometry, pos = geo.attributes.position, pc = geo.attributes._partcolor, ix = geo.index;
+    if (!pc || !ix) continue;
+    const parts = new Map(), p = new THREE.Vector3();
+    for (let i = 0; i < ix.count; i += 3) {
+      const a = ix.getX(i), id = pc.getX(a).toFixed(2) + pc.getY(a).toFixed(2) + pc.getZ(a).toFixed(2);
+      let e = parts.get(id); if (!e) parts.set(id, e = { idx: [], box: new THREE.Box3() });
+      for (let k = 0; k < 3; k++) { const j = ix.getX(i + k); e.idx.push(j); e.box.expandByPoint(p.fromBufferAttribute(pos, j).applyMatrix4(mesh.matrixWorld)); }
+    }
+    const groups = new Map();
+    for (const e of parts.values()) {
+      const r = rule(e.box); const key = r ? r.key : 'still';
+      if (!groups.has(key)) groups.set(key, { r, idx: [] });
+      const g = groups.get(key); for (const j of e.idx) g.idx.push(j);
+    }
+    const inv = sec.matrixWorld.clone().invert();
+    for (const { r, idx } of groups.values()) {
+      if (!r) { mesh.geometry = geo.clone(); mesh.geometry.setIndex(idx); continue; }
+      const g2 = new THREE.BufferGeometry(); for (const n in geo.attributes) g2.setAttribute(n, geo.attributes[n]); g2.setIndex(idx);
+      const pivot = new THREE.Group(); pivot.position.copy(r.at).applyMatrix4(inv); sec.add(pivot);
+      const m = new THREE.Mesh(g2, mesh.material); m.name = mesh.name + '_' + r.key;
+      m.matrixAutoUpdate = false;
+      m.matrix.copy(new THREE.Matrix4().makeTranslation(-pivot.position.x, -pivot.position.y, -pivot.position.z)).multiply(inv).multiply(mesh.matrixWorld);
+      pivot.add(m); spinners.push({ node: pivot, axis: r.axis, ratio: r.ratio });
+    }
+    if (!groups.has('still')) mesh.visible = false, mesh.removeFromParent();
+  }
+}
+{
+  const O = new THREE.Vector3(), c = new THREE.Vector3();
+  splitBy('drive', (b) => {
+    b.getCenter(c); const r = Math.hypot(c.x, c.z);
+    if (r < 0.002) return { key: 'centre', axis: UP, ratio: 1, at: O };
+    if (c.x * c.z < 0) return { key: c.x > 0 ? 'counterA' : 'counterB', axis: UP, ratio: -2, at: new THREE.Vector3(Math.sign(c.x) * 0.018 * Math.SQRT1_2, 0, Math.sign(c.z) * 0.018 * Math.SQRT1_2) };
+    if (b.max.y > 0.175) return null;                                     // the dial's bracket stays still
+    return { key: 'dial', axis: DIAL, ratio: -1, at: new THREE.Vector3(0, 0.1605, 0) };
+  });
+  splitBy('crank', () => ({ key: 'crank', axis: UP, ratio: 1, at: O }));
+  splitBy('base', (b) => (b.min.y > 0.0785 && b.max.y > 0.0955 && b.max.x - b.min.x < 0.025) ? { key: 'burr', axis: UP, ratio: 1, at: O } : null);
+}
+let turn = 0, turnTo = 0, turning = false, turnHeld = false;
 
 // ground coffee in the cup, so the glass reads as glass (added on the page, not in the model)
 {
@@ -156,6 +207,36 @@ document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('clic
   setView(b.dataset.view);
 }));
 
+// turning the crank: take hold of it and pull, or press the button
+const btnTurn = document.getElementById('btnTurn');
+function setTurning(on) { turning = on; btnTurn.textContent = on ? '멈추기' : '손잡이 돌리기'; btnTurn.setAttribute('aria-pressed', String(on)); }
+btnTurn.addEventListener('click', () => setTurning(!turning));
+document.getElementById('gearGo').addEventListener('click', () => { selected = null; applySelection(); document.getElementById('card').hidden = true; gearView = true; target = 0; slider.value = 0; syncBtn(); setTurning(true); });
+const grabRay = new THREE.Raycaster(), grabPt = new THREE.Vector2(), grabPlane = new THREE.Plane(), grabHit = new THREE.Vector3();
+let grabAngle = null;
+let gearView = false;                         // close-up on the gears, until the visitor does something else
+btn.addEventListener('click', () => { gearView = false; }); slider.addEventListener('input', () => { gearView = false; });
+btnTurn.addEventListener('click', () => { gearView = false; });
+const crankSec = sections[ORDER.indexOf('crank')];
+function aim(e) { const r = canvas.getBoundingClientRect(); grabPt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); grabRay.setFromCamera(grabPt, camera); }
+function angleAt() { return grabRay.ray.intersectPlane(grabPlane, grabHit) ? Math.atan2(-grabHit.z, grabHit.x) : null; }
+canvas.addEventListener('pointerdown', (e) => {
+  aim(e); const hit = grabRay.intersectObject(root, true)[0];
+  if (!hit || sectionOf(hit.object) !== 'crank') return;
+  grabPlane.setFromNormalAndCoplanarPoint(UP, hit.point); grabAngle = angleAt();
+  if (grabAngle === null) return;
+  turnHeld = true; setTurning(false); controls.enabled = false; controls.autoRotate = false;
+  canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+}, true);
+canvas.addEventListener('pointermove', (e) => {
+  if (!turnHeld) { if (e.pointerType === 'mouse' && !e.buttons) { aim(e); const h = grabRay.intersectObject(crankSec, true)[0]; canvas.style.cursor = h ? 'pointer' : ''; } return; }
+  aim(e); const a = angleAt(); if (a === null) return;
+  let d = a - grabAngle; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+  grabAngle = a; turnTo += THREE.MathUtils.clamp(d, -0.5, 0.5);
+});
+const letGo = () => { if (!turnHeld) return; turnHeld = false; controls.enabled = true; canvas.style.cursor = ''; };
+canvas.addEventListener('pointerup', letGo); canvas.addEventListener('pointercancel', letGo);
+
 // click a section (not a drag)
 const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let down = null;
 canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
@@ -188,7 +269,7 @@ function showCard(n) {
   document.getElementById('cardB').textContent = i.b;
   document.getElementById('cardM').textContent = i.m;
   document.getElementById('card').hidden = false;
-  selected = n; applySelection();
+  selected = n; gearView = false; applySelection();
 }
 document.getElementById('cardClose').addEventListener('click', () => { selected = null; applySelection(); document.getElementById('card').hidden = true; });
 
@@ -210,6 +291,7 @@ io.observe(wrap);
 document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) loop(); });
 
 const v = new THREE.Vector3();
+const liveBox = (i) => boxes[i].clone().translate(new THREE.Vector3(0, lift[i] * spread, 0));   // rest boxes: turning parts do not shake the labels
 let last = performance.now();
 function loop() {
   if (!running) return;
@@ -217,13 +299,18 @@ function loop() {
   const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now;
   spread += (target - spread) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
   sections.forEach((s, i) => { s.position.copy(rest[i]); s.position.y += lift[i] * spread; });
+  if (turning) turnTo += dt * 1.5;
+  turn += (turnTo - turn) * (1 - Math.exp(-dt * 14));
+  for (const s of spinners) s.node.quaternion.setFromAxisAngle(s.axis, turn * s.ratio);
   // keep the whole stack centred and in frame
   const midY = center.y + (explodedH - size.y) * spread / 2;
   let ty = midY;
-  if (selected) { const b = new THREE.Box3().setFromObject(sections[ORDER.indexOf(selected)]); ty = (b.min.y + b.max.y) / 2; }
+  if (selected) { const b = liveBox(ORDER.indexOf(selected)); ty = (b.min.y + b.max.y) / 2; }
+  if (gearView) ty = 0.142;
   controls.target.y += (ty - controls.target.y) * 0.08;
   let want = fitDist(size.y + (explodedH - size.y) * spread);
-  if (selected) { const b = new THREE.Box3().setFromObject(sections[ORDER.indexOf(selected)]); want = Math.max(fitDist(Math.max(b.max.y - b.min.y, b.max.x - b.min.x) * 2.3), 0.16); }
+  if (selected) { const b = liveBox(ORDER.indexOf(selected)); want = Math.max(fitDist(Math.max(b.max.y - b.min.y, b.max.x - b.min.x) * 2.3), 0.16); }
+  if (gearView) want = fitDist(0.085);
   const d = camera.position.distanceTo(controls.target);
   if (!controls.userBusy) camera.position.sub(controls.target).multiplyScalar(1 + (want / d - 1) * 0.08).add(controls.target);
   controls.update();
@@ -231,8 +318,12 @@ function loop() {
   // labels at each section's right edge
   const r = canvas.getBoundingClientRect();
   sections.forEach((s, i) => {
-    const b = new THREE.Box3().setFromObject(s);
+    const b = liveBox(i);
     v.set(b.max.x, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2).project(camera);
+    if (s === crankSec) {                       // the arm swings: hang the label on whichever end is further right on screen
+      const y = (b.min.y + b.max.y) / 2, k = new THREE.Vector3(0.095 * Math.cos(turn), y, -0.095 * Math.sin(turn)).project(camera);
+      v.set(0.012, y, 0).project(camera); v.x = Math.max(v.x + 0.02, k.x + 0.02);
+    }
     labels[i].style.left = ((v.x + 1) / 2 * r.width) + 'px';
     labels[i].style.top = ((1 - v.y) / 2 * r.height) + 'px';
     const onScreen = v.y > -0.92 && v.y < 0.92 && v.x < 0.85;
@@ -241,7 +332,7 @@ function loop() {
 }
 controls.addEventListener('start', () => { controls.userBusy = true; });
 controls.addEventListener('end', () => { controls.userBusy = false; });
-window.__grinder = { setView, setTarget: (t) => { target = t; }, info: () => ({ tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+window.__grinder = { setView, setTurning, turnTo: (a) => { turnTo = turn = a; }, spinners, showCard, camera, controls, crankSec, setTarget: (t) => { target = t; }, open: (n) => { target = 1; slider.value = 100; syncBtn(); showCard(n); }, info: () => ({ tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
 
 function showFallback() {
   document.getElementById('loading').hidden = true;
@@ -256,7 +347,8 @@ function buildLists() {
   const list = document.getElementById('partList');
   [...ORDER].reverse().forEach((n) => {
     const li = document.createElement('li');
-    li.innerHTML = `<b>${INFO[n].k}</b><span>${INFO[n].d}</span>`;
+    li.innerHTML = `<button type="button"><b>${INFO[n].k}</b><span>${INFO[n].d}</span><em>3D에서 보기</em></button>`;
+    li.firstChild.addEventListener('click', () => { document.getElementById('stage').scrollIntoView(); window.__grinder?.open(n); });
     list.appendChild(li);
   });
   const f = manifest.files['heavy.glb'] || manifest.files['light.glb'];

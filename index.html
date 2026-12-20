@@ -19,19 +19,18 @@
 <section class="hero" id="hero">
   <img class="hero-img" src="media/1_grinder_full.jpg" alt="탁자 위의 황동·스틸 핸드 커피 그라인더" fetchpriority="high">
   <div class="hero-copy">
-    <p class="eyebrow">손으로 돌리는 커피 그라인더</p>
-    <h1>안이 보이는 그라인더.<br>돌리면 무엇이 도는지 직접 보세요.</h1>
-    <a class="btn" href="#stage">3D로 열어 보기</a>
+    <h1>안이 보이는 핸드 그라인더</h1>
+    <p class="hero-sub">손잡이를 돌리면 기어와 날이 함께 돕니다. 3D로 직접 돌려 보세요.</p>
+    <a class="btn" href="#stage">3D로 돌려 보기</a>
   </div>
 </section>
 
 <section class="stage" id="stage">
   <div class="stage-copy">
-    <p class="eyebrow">01 · 구조</p>
-    <h2>다섯 덩어리로 나뉩니다</h2>
-    <p>끌어서 돌려 보고, 분해 버튼으로 층층이 펼쳐 보세요. 부위를 누르면 무엇을 하는 부품인지 나옵니다.</p>
+    <h2>돌려 보고, 분해해 보세요</h2>
+    <p>손잡이를 잡고 옆으로 끌면 기어가 맞물려 돕니다. 부위를 누르면 무엇을 하는 부품인지 나옵니다.</p>
     <div class="controls" role="group" aria-label="보기 조작">
-      <button id="btnExplode" class="btn" aria-pressed="false">분해하기</button>
+      <div class="row"><button id="btnExplode" class="btn" aria-pressed="false">분해하기</button><button id="btnTurn" class="btn ghost" aria-pressed="false">손잡이 돌리기</button></div>
       <div class="seg" role="radiogroup" aria-label="보기 방식">
         <button data-view="metal" class="on" role="radio" aria-checked="true">실물</button>
         <button data-view="section" role="radio" aria-checked="false">부위별 색</button>
@@ -60,29 +59,26 @@
 </section>
 
 <section class="parts" id="parts">
-  <p class="eyebrow">02 · 부품</p>
-  <h2>위에서 아래로</h2>
+  <h2>부품 다섯 가지, 위에서 아래로</h2>
   <ol id="partList" class="part-list"></ol>
 </section>
 
 <section class="gears">
   <img src="media/2_grinder_gears.jpg" alt="프레임 안의 황동 기어 근접 사진" loading="lazy">
   <div>
-    <p class="eyebrow">03 · 기어</p>
     <h2>손잡이 한 바퀴, 날도 한 바퀴</h2>
     <p>손잡이 축의 힘은 보조축 두 개의 기어 쌍을 거쳐 날 축으로 갑니다. 전체 비율은 1:1이라, 돌리는 손의 감각 그대로 날이 돕니다.</p>
+    <a class="btn ghost" href="#stage" id="gearGo">기어 도는 모습 보기</a>
   </div>
 </section>
 
 <section class="spec" id="spec">
-  <p class="eyebrow">04 · 사양</p>
-  <h2>숫자로 보기</h2>
+  <h2>크기</h2>
   <dl id="specList" class="spec-list"></dl>
   <p class="note">MERIDIAN은 이 견본을 위해 만든 가상 제품입니다.</p>
 </section>
 
 <section class="simple" id="simple">
-  <p class="eyebrow">05 · 단순한 제품도</p>
   <h2>도면 한 장이 이렇게 됩니다</h2>
   <p class="lead">속이 단순한 화장품 병도 분해하면 손님에게 보여 줄 것이 생깁니다. 도면에 적힌 숫자만으로 3D를 만들었습니다.</p>
   <div class="ba">
@@ -107,10 +103,9 @@
 </section>
 
 <section class="make" id="make">
-  <p class="eyebrow">이 페이지를 내 제품으로</p>
-  <h2>제품 사진이나 도면만 있으면 됩니다</h2>
+  <h2>내 제품으로 만들려면</h2>
   <ol class="steps">
-    <li><b>보내 주실 것</b><span>제품 사진 여러 각도, 또는 도면과 주요 치수</span></li>
+    <li><b>보내 주실 것</b><span>도면, 또는 여러 각도 사진과 자로 잰 치수</span></li>
     <li><b>3D 모델</b><span>부품 단위로 나눠 만들고, 화면으로 먼저 확인받습니다</span></li>
     <li><b>웹 페이지</b><span>돌려 보기 · 분해 · 부품 설명을 제품에 맞게 구성합니다</span></li>
     <li><b>전달</b><span>내 쇼핑몰·홈페이지에 넣을 수 있는 파일로 드립니다</span></li>

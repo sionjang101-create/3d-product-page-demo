@@ -30,6 +30,7 @@ const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 0.06; controls.maxDistance = 1;
 controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.8;
 controls.addEventListener('start', () => { controls.autoRotate = false; });
+canvas.style.touchAction = 'pan-y';
 
 const gltf = await new GLTFLoader().loadAsync('model/oda.glb');
 const root = gltf.scene; scene.add(root);
